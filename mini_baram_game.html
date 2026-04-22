@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Baram Clone</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #222; }
+  canvas { display: block; margin: auto; background: #111; }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 800;
+canvas.height = 500;
+
+// 플레이어
+const player = {
+    x: 400,
+    y: 250,
+    size: 20,
+    speed: 3,
+    hp: 100
+};
+
+// 몬스터
+const monsters = [
+    {x:100, y:100, size:20, hp:50},
+    {x:700, y:300, size:20, hp:50}
+];
+
+const keys = {};
+
+// 입력 처리
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// 공격
+document.addEventListener("click", () => {
+    monsters.forEach(m => {
+        const dx = m.x - player.x;
+        const dy = m.y - player.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        if(dist < 50) {
+            m.hp -= 10;
+        }
+    });
+});
+
+// 게임 루프
+function update() {
+
+    // 이동
+    if(keys["w"] || keys["ArrowUp"]) player.y -= player.speed;
+    if(keys["s"] || keys["ArrowDown"]) player.y += player.speed;
+    if(keys["a"] || keys["ArrowLeft"]) player.x -= player.speed;
+    if(keys["d"] || keys["ArrowRight"]) player.x += player.speed;
+
+    // 몬스터 AI (추적)
+    monsters.forEach(m => {
+        const dx = player.x - m.x;
+        const dy = player.y - m.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        if(dist > 1) {
+            m.x += dx/dist * 1;
+            m.y += dy/dist * 1;
+        }
+
+        // 공격
+        if(dist < 20) {
+            player.hp -= 0.1;
+        }
+    });
+}
+
+// 렌더링
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // 플레이어
+    ctx.fillStyle = "cyan";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // 몬스터
+    ctx.fillStyle = "red";
+    monsters.forEach(m => {
+        if(m.hp > 0) {
+            ctx.fillRect(m.x, m.y, m.size, m.size);
+
+            // HP 바
+            ctx.fillStyle = "green";
+            ctx.fillRect(m.x, m.y - 5, m.hp, 3);
+            ctx.fillStyle = "red";
+        }
+    });
+
+    // UI
+    ctx.fillStyle = "white";
+    ctx.fillText("HP: " + Math.floor(player.hp), 10, 20);
+}
+
+// 루프 실행
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
